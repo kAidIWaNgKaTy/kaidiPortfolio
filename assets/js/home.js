@@ -1,10 +1,9 @@
-import { FOCUS_LINE, gridPath, scrollLayout, scrollPose } from './layout.js?v=50';
-import { asset, el, loadProjects } from './data.js?v=50';
-import { initIndex } from './navigation.js?v=50';
-import { aspectRatio, loopBackground, vimeoEmbed } from './vimeo.js?v=50';
+import { FOCUS_LINE, gridPath, scrollLayout, scrollPose } from './layout.js?v=51';
+import { asset, el, loadProjects, projectUrl } from './data.js?v=51';
+import { initIndex } from './navigation.js?v=51';
+import { aspectRatio, loopBackground, vimeoEmbed } from './vimeo.js?v=51';
 
-// Here decides columns and rows
-// but content order comes from projects.json
+// Content order comes from projects.json; columns and initial rows are fixed here.
 const MEDIUMS = ['SCULPTURE', 'IMAGE', 'SYSTEM'];
 const INITIAL_INQUIRIES = ['PERCEPTION', 'VISIBILITY', 'AGENCY'];
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -30,7 +29,7 @@ let frameRequest = 0;
 let gridSvg;
 let gridRules;
 
-
+// Selection and messages -----------------------------------------------------
 function matchesFilters(project) {
   return (!selected.medium || project.grid.medium === selected.medium)
     && (!selected.inquiry || project.grid.inquiry === selected.inquiry);
@@ -118,14 +117,14 @@ function createCategoryButton(value, kind) {
   return button;
 }
 
-
+// Cover creation ------------------------------------------------------------
 function createCover(project, indexLink) {
   if (!MEDIUMS.includes(project.grid?.medium) || !inquiries.includes(project.grid?.inquiry)) {
     throw new Error(`Missing grid classification for ${project.title}. Check content/projects.json.`);
   }
 
   const cover = el('a', 'cover');
-  cover.href = project.href || `project.html?slug=${encodeURIComponent(project.slug)}`;
+  cover.href = projectUrl(project);
   cover.setAttribute('aria-label', project.title);
   const media = el('span', 'cover-media fixed-aspect');
   let ratio = (project.coverWidth || 1200) / (project.coverHeight || 900);
@@ -153,6 +152,7 @@ function createCover(project, indexLink) {
     media.append(image);
   }
 
+  // Small screens and reduced-motion visitors receive still covers.
   if (project.coverVideo && desktop.matches && !reducedMotion.matches) {
     const frame = el('iframe', 'video-preview');
     frame.src = vimeoEmbed(project.coverVideo, true);
@@ -173,7 +173,7 @@ function createCover(project, indexLink) {
   bindPreview(cover, entry);
 }
 
-
+// Scroll rendering ----------------------------------------------------------
 function scheduleFrame() {
   if (frameRequest) return;
   frameRequest = requestAnimationFrame(() => {
@@ -242,6 +242,7 @@ function updateLayout() {
   renderFrame();
 }
 
+// Initialization ------------------------------------------------------------
 async function initialize() {
   const projects = await loadProjects();
   const indexLinks = await initIndex(projects);

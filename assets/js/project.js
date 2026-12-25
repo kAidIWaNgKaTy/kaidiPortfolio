@@ -1,10 +1,10 @@
-import { asset, el, loadProjects } from './data.js?v=50';
-import { aspectRatio, vimeoEmbed } from './vimeo.js?v=50';
+import { asset, el, loadProjects } from './data.js?v=51';
+import { aspectRatio, vimeoEmbed } from './vimeo.js?v=51';
 
 const main = document.querySelector('#project-detail');
 try {
   const projects = await loadProjects();
-  const slug = new URLSearchParams(location.search).get('slug');
+  const slug = main.dataset.projectSlug || new URLSearchParams(location.search).get('slug');
   const project = projects.find(item => item.slug === slug);
   if (!project) throw new Error('Project not found.');
   document.title = `Kaidi | ${project.title}`;

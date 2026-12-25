@@ -1,6 +1,6 @@
-import { el, loadProjects } from './data.js?v=50';
+import { el, loadProjects, projectUrl } from './data.js?v=51';
 
-
+// Shared Index overlay; links stay in the order defined in projects.json.
 export async function initIndex(projects) {
   const panel = document.querySelector('#works-panel');
   const toggle = document.querySelector('.index-toggle');
@@ -9,7 +9,7 @@ export async function initIndex(projects) {
 
   for (const project of projects || await loadProjects()) {
     const link = el('a', '', project.title);
-    link.href = project.href || `project.html?slug=${encodeURIComponent(project.slug)}`;
+    link.href = projectUrl(project);
     links.set(project.slug, link);
     list.append(link);
   }
@@ -35,7 +35,7 @@ export async function initIndex(projects) {
   return links;
 }
 
-
+// A wrapped mobile header still leaves the overlay immediately beneath it.
 const header = document.querySelector('.site-header');
 if (header) {
   new ResizeObserver(() => {

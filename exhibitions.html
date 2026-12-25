@@ -4,29 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Kaidi | Exhibitions</title>
-    <link rel="stylesheet" href="assets/css/site.css?v=50">
-    <link rel="icon" type="image/png" href="assets/images/favicon.png?v=50">
-    <script type="module" src="assets/js/exhibitions.js?v=50"></script>
-    <script type="module" src="assets/js/navigation.js?v=50"></script>
+    <link rel="stylesheet" href="assets/css/site.css?v=51">
+    <script type="module" src="assets/js/redirect.js?v=51"></script>
   </head>
-  <body>
-    <header class="site-header">
-      <span class="brand">KAIDI <span lang="zh-Hans">王凯蒂</span></span>
-      <nav aria-label="Main navigation">
-        <a href="./">Main</a>
-        <button class="index-toggle" type="button" aria-expanded="false" aria-controls="works-panel">Index</button>
-        <a href="exhibitions.html" aria-current="page">Exhibitions</a>
-        <a href="about.html">About</a>
-      </nav>
-    </header>
-    <aside class="index" id="works-panel" aria-label="Works index" hidden>
-      <nav id="works-index" aria-label="Works index"></nav>
-    </aside>
-    <main class="page-shell exhibitions-page">
-      <h1>Exhibitions</h1>
-      <section class="poster-grid" aria-label="Exhibition posters">
-        <p role="status">Loading posters…</p>
-      </section>
+  <body data-redirect="exhibitions/">
+    <main class="page-shell">
+      <p role="status">Opening the updated page…</p>
+      <p><a href="exhibitions/">Continue to Exhibitions</a></p>
+      <p><a href="./">Main</a></p>
     </main>
   </body>
 </html>

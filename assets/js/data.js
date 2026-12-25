@@ -1,6 +1,6 @@
-// content loader and DOM/URL helpers
+// Shared content loader and small DOM/URL helpers.
 export async function loadProjects() {
-  const response = await fetch(new URL('../../content/projects.json?v=50', import.meta.url));
+  const response = await fetch(new URL('../../content/projects.json?v=51', import.meta.url));
   if (!response.ok) throw new Error('Could not load projects.');
   const projects = await response.json();
   const slugs = new Set();
@@ -30,4 +30,10 @@ export function asset(path) {
   const url = new URL(path, new URL('../../', import.meta.url));
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported media URL');
   return url.href;
+}
+
+// Resolve from this module, so links work from nested pages and project sites.
+export function projectUrl(project) {
+  const path = project.href || `works/${encodeURIComponent(project.slug)}/`;
+  return new URL(path, new URL('../../', import.meta.url)).href;
 }
