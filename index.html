@@ -1,2 +1,49 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="KAIDI — artist portfolio"><title>KAIDI</title><link rel="stylesheet" href="assets/css/style.css?v=24"><script type="module" src="assets/js/home.js?v=24"></script><link rel="icon" type="image/png" href="assets/images/favicon.png?v=24"></head><body><a class="skip" href="#projects">Skip to projects</a><nav class="corner-nav" aria-label="Main navigation"><a class="corner home" href="./">KAIDI's works</a><a class="corner about" href="about.html">About</a><a class="corner exhibitions" href="exhibitions.html">Exhibitions</a><a class="corner contact" href="contact.html">Contact</a></nav><nav class="categories formats" aria-label="Filter by medium"><h2>Medium</h2><div id="formats"></div></nav><nav class="categories inquiries" aria-label="Filter by inquiry"><h2>Inquiry</h2><div id="inquiries"></div></nav><svg id="connections" aria-hidden="true"></svg><main id="projects" tabindex="-1"><p class="status" role="status">Loading projects…</p></main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Kaidi — a spatial archive of works, organized by medium and inquiry.">
+    <title>Kaidi</title>
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="stylesheet" href="assets/css/site.css?v=50">
+    <link rel="stylesheet" href="assets/css/archive.css?v=50">
+    <script type="module" src="assets/js/home.js?v=50"></script>
+  </head>
+  <body>
+    <a class="skip" href="#projects">Skip to projects</a>
+    <header class="site-header">
+      <span class="brand">KAIDI <span lang="zh-Hans">王凯蒂</span></span>
+      <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Main</a>
+        <button class="index-toggle" type="button" aria-expanded="false" aria-controls="works-panel">Index</button>
+        <a href="exhibitions.html">Exhibitions</a>
+        <a href="about.html">About</a>
+      </nav>
+    </header>
+    <aside class="index" id="works-panel" aria-label="Works index" hidden>
+      <nav id="works-index" aria-label="Works index"></nav>
+    </aside>
+    <main class="archive">
+      <div class="archive-toolbar">
+        <h2 class="axis-heading" id="inquiry-heading">[Inquiry]</h2>
+      </div>
+      <section class="coordinate" aria-label="Works by medium and inquiry">
+        <div class="coordinate-scroll" tabindex="0" aria-label="Scroll through inquiry rows">
+          <div class="plane" id="projects" tabindex="-1">
+            <div class="grid-lines" aria-hidden="true"></div>
+            <p id="status" class="archive-status" role="status">Loading works…</p>
+            <div id="covers"></div>
+          </div>
+          <nav class="inquiry-axis" aria-label="Filter by inquiry">
+            <div id="inquiries"></div>
+          </nav>
+        </div>
+        <nav class="medium-axis" aria-label="Filter by medium">
+          <div id="media"></div>
+          <h2 class="axis-heading">[Medium]</h2>
+        </nav>
+      </section>
+    </main>
+  </body>
+</html>
