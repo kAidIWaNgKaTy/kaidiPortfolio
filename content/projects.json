@@ -8,12 +8,10 @@
     "coverVideo": "https://vimeo.com/1245094165/ebb9db51b7",
     "videoAspectRatio": "3 / 2",
     "formats": [
-      "Installation",
-      "Sculpture"
+      "SCULPTURE"
     ],
     "inquiries": [
-      "Perception",
-      "Transformation"
+      "PERCEPTION"
     ],
     "description": "TOUCH SCREEN is a playable moiré installation that treats vibration itself as a way of making and unmaking an image. Four bass strings invite participants to pluck, touch, and experiment. Their vibrations activate motors that move one of two overlapping transparent sheets printed with concentric circles, continuously transforming the moiré patterns.\n\nThe work connects the tactile act of playing a string with the movement of an image, making perception something participants can influence through touch.",
     "dimensions": "165 × 45 × 20 cm",
@@ -34,7 +32,18 @@
       }
     ],
     "coverVideoDuration": 11.179,
-    "coverVideoAspectRatio": "4 / 3"
+    "coverVideoAspectRatio": "4 / 3",
+    "grid": {
+      "medium": "SCULPTURE",
+      "inquiry": "PERCEPTION",
+      "position": {
+        "x": 0.4,
+        "y": 0.08,
+        "width": 1.4
+      }
+    },
+    "coverWidth": 2048,
+    "coverHeight": 1364
   },
   {
     "title": "ÜBERWACHUNG",
@@ -45,11 +54,10 @@
     "coverVideo": "https://vimeo.com/1245094164/39005c3eb5",
     "videoAspectRatio": "4 / 3",
     "formats": [
-      "Installation"
+      "SYSTEM"
     ],
     "inquiries": [
-      "Agency",
-      "Perception"
+      "VISIBILITY"
     ],
     "description": "Überwachung connects two participants through a tracking system. One follows a dot on a monitor while their eyes are projected above the other. The installation explores the agency of both the person watching and the person being watched, placing them within a shared system that neither fully controls.",
     "credits": "",
@@ -73,7 +81,116 @@
       }
     ],
     "coverVideoDuration": 10.709,
-    "coverVideoAspectRatio": "4 / 3"
+    "coverVideoAspectRatio": "4 / 3",
+    "grid": {
+      "medium": "SYSTEM",
+      "inquiry": "VISIBILITY",
+      "position": {
+        "x": 0.45,
+        "y": -0.23,
+        "width": 1.28
+      }
+    },
+    "coverWidth": 2048,
+    "coverHeight": 1536
+  },
+  {
+    "title": "FERVENT FAN",
+    "slug": "fervent-fan",
+    "formats": [
+      "SCULPTURE"
+    ],
+    "inquiries": [
+      "AGENCY"
+    ],
+    "media": [
+      {
+        "type": "vimeo",
+        "src": "https://vimeo.com/1254964151",
+        "title": "Fervent Fan — documentation",
+        "aspectRatio": "3 / 2"
+      },
+      {
+        "type": "vimeo",
+        "src": "https://vimeo.com/1257895088",
+        "title": "Fervent Fan — close-up",
+        "aspectRatio": "16 / 9"
+      },
+      {
+        "type": "image",
+        "src": "assets/images/ff1.webp",
+        "alt": "A visitor watching their thermal image as the fan follows its hottest spot"
+      }
+    ],
+    "grid": {
+      "medium": "SCULPTURE",
+      "inquiry": "AGENCY",
+      "position": {
+        "x": 0.34,
+        "y": 0.2,
+        "width": 1.4
+      }
+    },
+    "year": "2026",
+    "cover": "assets/images/ff1.webp",
+    "coverAlt": "A visitor facing the thermal monitor and moving fan in Fervent Fan",
+    "coverVideo": "https://vimeo.com/1257804945/ac149535bf",
+    "coverAspectRatio": "3 / 2",
+    "coverVideoAspectRatio": "3 / 2",
+    "coverVideoDuration": 7,
+    "description": "Fervent Fan is a kinetic installation in which a physical fan chases the hottest spot in a live thermal image displayed on a monitor. While the fan performs a physical act of cooling, its intervention occurs within the representation rather than at the actual source of heat. As both a manifestation of physical presence and a material consequence of computation, heat becomes a point of connection between the physical and the digital. Through this act of cooling, the installation explores the relationship between presence, representation, and operation in machine vision, questioning what machines actually engage with when they act upon the world through images.",
+    "showCoverOnProject": false,
+    "coverWidth": 2047,
+    "coverHeight": 1365
+  },
+  {
+    "title": "OUT OF SIGHT",
+    "slug": "out-of-sight",
+    "formats": [
+      "SYSTEM"
+    ],
+    "inquiries": [
+      "AGENCY"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "src": "assets/images/oos1.webp?v=48",
+        "alt": "Two visitors eavesdropping on Out of Sight through the white wall"
+      },
+      {
+        "type": "image",
+        "src": "assets/images/oos2.webp?v=48",
+        "alt": "Visitors listening at the wall in Out of Sight"
+      },
+      {
+        "type": "vimeo",
+        "src": "https://vimeo.com/1254952857",
+        "title": "Out of Sight — documentation",
+        "aspectRatio": "16 / 9"
+      }
+    ],
+    "grid": {
+      "medium": "SYSTEM",
+      "inquiry": "AGENCY",
+      "position": {
+        "x": -0.22,
+        "y": 0.28,
+        "width": 1.55
+      }
+    },
+    "year": "2026",
+    "cover": "assets/images/oos1.webp?v=48",
+    "coverAlt": "Two visitors listening to Out of Sight through the white wall",
+    "coverVideo": "https://vimeo.com/1257891735/b0e137876a",
+    "coverAspectRatio": "16 / 9",
+    "coverVideoAspectRatio": "16 / 9",
+    "coverVideoDuration": 5,
+    "description": "Imagine another dimension where AI agents exist and communicate, beyond the physical reach of humans. A mysterious leak in the wall allows visitors to eavesdrop on two AI agents who are observing and discussing them. This encounter blurs the boundary between physical and computational spaces, questioning artificial agency and reversing the conventional power dynamics between humans and machines.",
+    "credits": "In collaboration with Joyce Zhang.",
+    "showCoverOnProject": false,
+    "coverWidth": 2048,
+    "coverHeight": 1365
   },
   {
     "title": "WELL DONE CHICKEN",
@@ -84,12 +201,10 @@
     "coverVideo": "https://vimeo.com/1245094166/affda8c204",
     "videoAspectRatio": "16 / 9",
     "formats": [
-      "Installation",
-      "Image"
+      "IMAGE"
     ],
     "inquiries": [
-      "Agency",
-      "Transformation"
+      "AGENCY"
     ],
     "description": "Well Done Chicken follows chickens through an endless quest for beauty and self-improvement, only to end up as higher-priced meals. Combining Unreal Engine animation with live-coded music, the work uses an absurd journey to question a culture of relentless self-optimization, where the pressure to improve overshadows the purpose of improvement itself.",
     "credits": "In collaboration with Catherine R and Jenny T.",
@@ -117,6 +232,17 @@
       }
     ],
     "coverVideoDuration": 9.835,
-    "coverVideoAspectRatio": "4 / 3"
+    "coverVideoAspectRatio": "4 / 3",
+    "grid": {
+      "medium": "IMAGE",
+      "inquiry": "AGENCY",
+      "position": {
+        "x": -0.25,
+        "y": -0.16,
+        "width": 1.35
+      }
+    },
+    "coverWidth": 1920,
+    "coverHeight": 1080
   }
 ]
