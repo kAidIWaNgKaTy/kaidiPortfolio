@@ -1,54 +1,281 @@
-import {vimeoEmbed,aspectRatio,loopBackground} from './vimeo.js?v=24';
-import {loadProjects,el,asset} from './data.js?v=24';
-const main=document.querySelector('#projects'), svg=document.querySelector('#connections');
-const selected={formats:'',inquiries:''};let projects=[],pending=false;
-const buttons={formats:new Map(),inquiries:new Map()};
-for(const [group,names,all] of [['formats',['Installation','Image','Sculpture','Website'],'All Formats'],['inquiries',['Agency','Embodiment','Perception','Transformation'],'All Themes']]){
- for(const value of ['',...names]){const b=el('button','',value||all);b.type='button';b.setAttribute('aria-pressed',String(!value));b.onclick=()=>{selected.formats='';selected.inquiries='';selected[group]=value;render();window.scrollTo({top:0,behavior:'instant'});};buttons[group].set(value,b);document.getElementById(group).append(b);}
+import { FOCUS_LINE, gridPath, scrollLayout, scrollPose } from './layout.js?v=50';
+import { asset, el, loadProjects } from './data.js?v=50';
+import { initIndex } from './navigation.js?v=50';
+import { aspectRatio, loopBackground, vimeoEmbed } from './vimeo.js?v=50';
+
+// Here decides columns and rows
+// but content order comes from projects.json
+const MEDIUMS = ['SCULPTURE', 'IMAGE', 'SYSTEM'];
+const INITIAL_INQUIRIES = ['PERCEPTION', 'VISIBILITY', 'AGENCY'];
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const desktop = matchMedia('(min-width:801px)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const archive = document.querySelector('.archive');
+const plane = document.querySelector('.plane');
+const scroller = document.querySelector('.coordinate-scroll');
+const status = document.querySelector('#status');
+const covers = document.querySelector('#covers');
+const mediumLabels = document.querySelector('#media');
+const inquiryLabels = document.querySelector('#inquiries');
+
+const entries = [];
+const inquiryRows = [];
+const categoryButtons = [];
+const selected = { medium: '', inquiry: '' };
+let inquiries = [];
+let hoveredSlug = null;
+let geometry = null;
+let frameRequest = 0;
+let gridSvg;
+let gridRules;
+
+
+function matchesFilters(project) {
+  return (!selected.medium || project.grid.medium === selected.medium)
+    && (!selected.inquiry || project.grid.inquiry === selected.inquiry);
 }
-function render(){
- main.replaceChildren();for(const group in buttons)for(const [value,b] of buttons[group])b.setAttribute('aria-pressed',String(value===selected[group]));
- const visible=projects.filter(p=>(!selected.formats||p.formats.includes(selected.formats))&&(!selected.inquiries||p.inquiries.includes(selected.inquiries)));
- for(const p of visible){const article=el('article','project');article.dataset.slug=p.slug;const link=el('a','project-link');link.href=`project.html?slug=${encodeURIComponent(p.slug)}`;link.setAttribute('aria-label',p.title);const img=el('img');img.src=asset(p.cover);img.alt=p.coverAlt||p.title;img.loading=main.children.length?'lazy':'eager';img.onload=schedule;img.className='project-visual';
- let visual=img;
- if(p.coverVideo){
-  const ratio=aspectRatio(p.videoAspectRatio).split('/').map(Number);link.style.width=`min(100%,calc(var(--cover-max-height) * ${ratio[0]/ratio[1]}))`;
-  const frame=el('div','project-visual video-cover');frame.style.aspectRatio=aspectRatio(p.videoAspectRatio);frame.style.setProperty('--video-ratio',aspectRatio(p.videoAspectRatio));
-  img.className='cover-poster';if(matchMedia('(prefers-reduced-motion: reduce)').matches)frame.append(img);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const video=el('iframe','cover-player');video.src=vimeoEmbed(p.coverVideo,true);const sourceRatio=aspectRatio(p.coverVideoAspectRatio||p.videoAspectRatio).split('/').map(Number);const height=Math.max(1,(ratio[0]/ratio[1])/(sourceRatio[0]/sourceRatio[1]));video.style.height=(height*100)+'%';video.style.top=((1-height)*50)+'%';video.title=p.title+' — silent preview';video.allow='autoplay; fullscreen; picture-in-picture';video.tabIndex=-1;video.setAttribute('aria-hidden','true');video.loading=main.children.length?'lazy':'eager';video.dataset.duration=p.coverVideoDuration||'';loopBackground(video);frame.append(video);
+
+function showStatus(message) {
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function updateSelection() {
+  let visibleCount = 0;
+
+  for (const { project, cover, indexLink } of entries) {
+    const active = project.slug === hoveredSlug;
+    const matches = matchesFilters(project);
+    const visible = matches || active;
+    if (visible) visibleCount++;
+
+    cover.classList.toggle('excluded', !matches);
+    cover.classList.toggle('active', active);
+    cover.setAttribute('aria-hidden', String(!visible));
+    cover.tabIndex = visible ? 0 : -1;
+    indexLink.classList.toggle('dim', !matches);
+    indexLink.classList.toggle('active', active);
   }
-  visual=frame;
- }
- link.append(visual,el('span','project-title',p.title));article.append(link);main.append(article);}
- const status=el('p',visible.length?'sr-status':'status',visible.length?`${visible.length} project${visible.length===1?'':'s'}`:'No projects match these categories.');status.setAttribute('role','status');if(visible.length){status.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'}main.append(status);schedule();
+
+  const current = entries.find(entry => entry.project.slug === hoveredSlug);
+  for (const button of categoryButtons) {
+    const { kind, value } = button.dataset;
+    button.setAttribute('aria-pressed', String(selected[kind] === value));
+    button.classList.toggle('hovered', Boolean(current && current.project.grid[kind] === value));
+  }
+
+  showStatus(visibleCount ? '' : 'No works match these categories.');
+  scheduleFrame();
 }
-function scaleProjects(){
- const center=document.documentElement.clientHeight/2;
- const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
- for(const article of main.querySelectorAll('.project')){
-  const rect=article.getBoundingClientRect();
-  const distance=Math.min(1,Math.abs(rect.top+rect.height/2-center)/(center*1.25));
-  const emphasis=(1-distance)*(1-distance);
-  article.querySelector('.project-link').style.transform=`scale(${reduceMotion?1:.78+.22*emphasis})`;
- }
+
+function centerCover(entry) {
+  if (!desktop.matches || !geometry) return;
+  const anchor = geometry.anchors[entries.indexOf(entry)];
+  scroller.scrollTo({
+    top: Math.max(0, anchor.centerY - scroller.clientHeight * FOCUS_LINE),
+    behavior: 'instant'
+  });
+  scheduleFrame();
 }
-function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;scaleProjects();draw();});}}
-function draw(){
- const {width,height}=svg.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.replaceChildren();
- for(const article of main.querySelectorAll('.project')){const rect=article.querySelector('.project-visual').getBoundingClientRect();if(rect.bottom<0||rect.top>height||!rect.height)continue;const p=projects.find(p=>p.slug===article.dataset.slug);
- for(const [side,values] of [['formats',selected.formats?p.formats.filter(v=>v===selected.formats):p.formats],['inquiries',selected.inquiries?p.inquiries.filter(v=>v===selected.inquiries):p.inquiries]])for(const [index,value] of [...values].sort((a,b)=>buttons[side].get(a).getBoundingClientRect().top-buttons[side].get(b).getBoundingClientRect().top).entries()){
- const b=buttons[side].get(value).getBoundingClientRect();
- const x1=side==='formats'?b.right:b.left,y1=b.top+b.height/2;
- const x2=side==='formats'?rect.left+.5:rect.right-.5;
- // Ordered attachment points and shared horizontal handles keep curves calm.
- const y2=rect.top+rect.height*(.35+.3*(index+1)/(values.length+1));
- const dx=x2-x1;
- const handle=dx*.42;
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- path.setAttribute('d',`M ${x1} ${y1} C ${x1+handle} ${y1},${x2-handle} ${y2},${x2} ${y2}`);
- path.dataset.side=side;path.dataset.category=value;path.dataset.project=p.slug;path.setAttribute('fill','none');path.setAttribute('stroke','var(--red)');path.setAttribute('stroke-width','1.3');path.setAttribute('stroke-linecap','round');svg.append(path);
- }}
+
+function bindPreview(node, entry, fromIndex = false) {
+  const activate = () => {
+    hoveredSlug = entry.project.slug;
+    updateSelection();
+    if (fromIndex) centerCover(entry);
+  };
+  const deactivate = () => {
+    hoveredSlug = null;
+    updateSelection();
+  };
+
+  node.addEventListener('pointerenter', activate);
+  node.addEventListener('pointerleave', deactivate);
+  node.addEventListener('focus', () => {
+    activate();
+    centerCover(entry);
+  });
+  node.addEventListener('blur', deactivate);
 }
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);new ResizeObserver(schedule).observe(main);
-try{projects=await loadProjects();render();}catch(error){main.replaceChildren(el('p','status',error.message+' Run the site with a local web server; see README.'));}
+
+function createCategoryButton(value, kind) {
+  const button = el('button', 'category-button', value);
+  button.type = 'button';
+  button.dataset.kind = kind;
+  button.dataset.value = value;
+  button.setAttribute('aria-pressed', 'false');
+  button.addEventListener('click', () => {
+    selected[kind] = selected[kind] === value ? '' : value;
+    hoveredSlug = null;
+    updateSelection();
+    if (desktop.matches && selected[kind]) {
+      const first = entries.find(entry => matchesFilters(entry.project));
+      if (first) centerCover(first);
+    }
+  });
+  categoryButtons.push(button);
+  return button;
+}
+
+
+function createCover(project, indexLink) {
+  if (!MEDIUMS.includes(project.grid?.medium) || !inquiries.includes(project.grid?.inquiry)) {
+    throw new Error(`Missing grid classification for ${project.title}. Check content/projects.json.`);
+  }
+
+  const cover = el('a', 'cover');
+  cover.href = project.href || `project.html?slug=${encodeURIComponent(project.slug)}`;
+  cover.setAttribute('aria-label', project.title);
+  const media = el('span', 'cover-media fixed-aspect');
+  let ratio = (project.coverWidth || 1200) / (project.coverHeight || 900);
+  if (project.coverAspectRatio) {
+    const [width, height] = aspectRatio(project.coverAspectRatio).split('/').map(Number);
+    ratio = width / height;
+  }
+  media.style.aspectRatio = String(ratio);
+  cover.append(media);
+
+  if (project.placeholder) {
+    const placeholder = el('div', 'placeholder-media');
+    placeholder.append(el('span', 'placeholder-note', 'Documentation forthcoming'));
+    media.append(placeholder);
+  }
+
+  if (project.cover) {
+    const image = el('img');
+    image.src = asset(project.cover);
+    image.alt = project.coverAlt || project.title;
+    image.width = project.coverWidth || 1200;
+    image.height = project.coverHeight || 900;
+    image.decoding = 'async';
+    if (inquiries.indexOf(project.grid.inquiry) > 0) image.loading = 'lazy';
+    media.append(image);
+  }
+
+  if (project.coverVideo && desktop.matches && !reducedMotion.matches) {
+    const frame = el('iframe', 'video-preview');
+    frame.src = vimeoEmbed(project.coverVideo, true);
+    frame.title = `${project.title} — silent cover preview`;
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    frame.loading = 'lazy';
+    frame.allow = 'autoplay';
+    media.append(frame);
+    loopBackground(frame);
+  }
+
+  cover.append(el('span', 'title', project.title));
+  covers.append(cover);
+  const entry = { project, cover, indexLink, ratio };
+  entries.push(entry);
+  bindPreview(indexLink, entry, true);
+  bindPreview(cover, entry);
+}
+
+
+function scheduleFrame() {
+  if (frameRequest) return;
+  frameRequest = requestAnimationFrame(() => {
+    frameRequest = 0;
+    renderFrame();
+  });
+}
+
+function renderFrame() {
+  if (!desktop.matches || !geometry) return;
+  const scrollTop = scroller.scrollTop;
+  const height = scroller.clientHeight;
+  const width = plane.clientWidth;
+
+  entries.forEach((entry, index) => {
+    const anchor = geometry.anchors[index];
+    const box = scrollPose(anchor, scrollTop, height, width, reducedMotion.matches);
+    const style = entry.cover.style;
+    style.setProperty('--display-width', `${box.width}px`);
+    style.setProperty('--display-height', `${box.height}px`);
+    style.setProperty('--media-scale', box.width / anchor.largeWidth);
+    style.setProperty('--cover-left', `${box.left}px`);
+    style.setProperty('--cover-top', `${box.top}px`);
+    style.zIndex = entry.project.slug === hoveredSlug ? '200' : String(1 + Math.round(box.prominence * 100));
+  });
+}
+
+function configurePlayer(entry, anchor) {
+  // Only layout changes resize Vimeo. Scrolling scales its fixed-size wrapper.
+  const width = anchor.largeWidth;
+  const height = width / entry.ratio;
+  const [sourceWidth, sourceHeight] = aspectRatio(
+    entry.project.coverVideoAspectRatio || entry.project.coverAspectRatio
+  ).split('/').map(Number);
+  const sourceRatio = sourceWidth / sourceHeight;
+  const frameWidth = Math.ceil(Math.max(width + 16, (height + 16) * sourceRatio));
+  const frameHeight = Math.ceil(frameWidth / sourceRatio);
+  const style = entry.cover.style;
+  style.setProperty('--media-width', `${width}px`);
+  style.setProperty('--media-height', `${height}px`);
+  style.setProperty('--preview-width', `${frameWidth}px`);
+  style.setProperty('--preview-height', `${frameHeight}px`);
+  style.setProperty('--preview-left', `${Math.floor((width - frameWidth) / 2)}px`);
+  style.setProperty('--preview-top', `${Math.floor((height - frameHeight) / 2)}px`);
+}
+
+function updateLayout() {
+  if (!desktop.matches) return;
+  const width = plane.clientWidth;
+  const height = scroller.clientHeight;
+  const items = entries.map((entry, order) => ({
+    order,
+    ratio: entry.ratio,
+    row: inquiries.indexOf(entry.project.grid.inquiry),
+    column: MEDIUMS.indexOf(entry.project.grid.medium),
+    x: entry.project.grid.position?.x || 0
+  }));
+
+  geometry = scrollLayout(items, width, height, MEDIUMS.length, inquiries.length);
+  archive.style.setProperty('--grid-height', `${geometry.height}px`);
+  archive.style.setProperty('--viewport-height', `${height}px`);
+  gridSvg.setAttribute('viewBox', `0 0 ${width} ${geometry.height}`);
+  gridRules.setAttribute('d', gridPath(width, geometry.height, MEDIUMS.length, geometry.starts));
+  inquiryRows.forEach((row, index) => { row.style.height = `${geometry.rows[index]}px`; });
+  entries.forEach((entry, index) => configurePlayer(entry, geometry.anchors[index]));
+  renderFrame();
+}
+
+async function initialize() {
+  const projects = await loadProjects();
+  const indexLinks = await initIndex(projects);
+  inquiries = [...new Set([
+    ...INITIAL_INQUIRIES,
+    ...projects.map(project => project.grid?.inquiry).filter(value => typeof value === 'string' && value.trim())
+  ])];
+  archive.style.setProperty('--medium-count', MEDIUMS.length);
+
+  gridSvg = document.createElementNS(SVG_NAMESPACE, 'svg');
+  gridRules = document.createElementNS(SVG_NAMESPACE, 'path');
+  gridSvg.setAttribute('aria-hidden', 'true');
+  gridSvg.setAttribute('focusable', 'false');
+  gridSvg.append(gridRules);
+  plane.querySelector('.grid-lines').replaceChildren(gridSvg);
+
+  for (const value of MEDIUMS) mediumLabels.append(createCategoryButton(value, 'medium'));
+  for (const value of inquiries) {
+    const row = el('div', 'inquiry-row');
+    row.append(createCategoryButton(value, 'inquiry'));
+    inquiryRows.push(row);
+    inquiryLabels.append(row);
+  }
+  for (const project of projects) createCover(project, indexLinks.get(project.slug));
+
+  updateLayout();
+  new ResizeObserver(updateLayout).observe(scroller);
+  scroller.addEventListener('scroll', scheduleFrame, { passive: true });
+  reducedMotion.addEventListener('change', scheduleFrame);
+  updateSelection();
+}
+
+window.addEventListener('works-index-closed', () => {
+  hoveredSlug = null;
+  if (entries.length) updateSelection();
+});
+initialize().catch(error => showStatus(error.message));
